@@ -386,7 +386,7 @@ bool Crypt_Encode(const void* data, u8 size, c8* str)
 	const c8* key = g_CryptKey;
 	const u8* ptr = (const u8*)data;
 
-	loop(i, size)
+	loop (i, size)
 	{
 		u8 val = *ptr++;
 		val += *key;
@@ -397,7 +397,7 @@ bool Crypt_Encode(const void* data, u8 size, c8* str)
 
 		u16 bits = 0;
 		u8 flag = 0x01;
-		loop(j, 8)
+		loop (j, 8)
 		{
 			if (val & flag)
 				bits |= g_CryptCode[cnt & 0x07];

@@ -292,10 +292,12 @@ const c8 g_TextCredits[]   = "                CRAWLERS BY PIXEL PHENIX 2023    V
 // Options
 OptionData	g_Option;
 
+// Interrupt
+bool	g_VBlank = FALSE;		// Vertical-synchronization flag
+u8		g_6thFrameCount = 0;	// Frame counter
+
 // System
-bool		g_VBlank = FALSE;		// Vertical-synchronization flag
 u8			g_Frame = 0;			// Frame counter
-u8			g_6thFrameCount = 0;	// Frame counter
 u8			g_Freq;
 u8			g_FreqDetected;
 bool		g_DoSynch;
@@ -1087,7 +1089,7 @@ bool CheckGreediest(Player* ply)
 u16 GetTotalTrainingScore(const u16* tab, u8 level)
 {
 	u16 score = 0;
-	loop(i, level + 1)
+	loop (i, level + 1)
 		score += tab[i];
 	return score;
 }
@@ -1682,7 +1684,7 @@ void UpdatePlayer(Player* ply)
 				}
 				else if (g_GameMode == MODE_SIZEMATTERS)
 				{
-					loop(i, PLAYER_MAX)
+					loop (i, PLAYER_MAX)
 					{
 						Player* p2 = &g_Players[i];
 						if ((p2->ID != ply->ID) && (p2->Score > 0))
@@ -1994,7 +1996,7 @@ void ApplyPaletteOption()
 	switch (g_Option.PalOpt)
 	{
 	case PAL_CUSTOM:
-		VDP_SetPalette((u8*)g_CustomPalette);
+		VDP_SetPalette((const u8*)g_CustomPalette);
 		return;
 	case PAL_MSX1: 
 		VDP_SetMSX1Palette();
@@ -2003,10 +2005,10 @@ void ApplyPaletteOption()
 		VDP_SetDefaultPalette();
 		return;
 	case PAL_GRASS:
-		VDP_SetPalette((u8*)g_GrassPalette);
+		VDP_SetPalette((const u8*)g_GrassPalette);
 		return;
 	case PAL_GRAY:
-		VDP_SetPalette((u8*)g_GrayPalette);
+		VDP_SetPalette((const u8*)g_GrayPalette);
 		return;
 	}
 }
@@ -2117,7 +2119,7 @@ const c8* MenuAction_SFX(u8 op, i8 value)
 //
 void StoreControllerOption()
 {
-	loop(i, PLAYER_MAX)
+	loop (i, PLAYER_MAX)
 		g_Option.BattleController[i] = g_Players[i].Controller;
 	g_Option.TrainController = g_TrainPlayer.Controller;
 	g_Option.TrainID = g_TrainPlayer.ID;
@@ -2127,7 +2129,7 @@ void StoreControllerOption()
 //
 void ApplyControllerOption()
 {
-	loop(i, PLAYER_MAX)
+	loop (i, PLAYER_MAX)
 		g_Players[i].Controller = g_Option.BattleController[i];
 	g_TrainPlayer.Controller = g_Option.TrainController;
 	g_TrainPlayer.ID = g_Option.TrainID;
@@ -2475,7 +2477,7 @@ void State_Init_Begin()
 	// Initialize palette
 	if (g_VersionVDP > VDP_VERSION_TMS9918A)
 	{
-		VDP_SetPalette((u8*)g_CustomPalette);
+		VDP_SetPalette((const u8*)g_CustomPalette);
 		g_Option.PalOpt = PAL_CUSTOM;
 	}
 
@@ -2491,18 +2493,18 @@ void State_Init_Begin()
 	Bios_SetHookDirectCallback(H_TIMI, VDP_InterruptHandler);
 
 	// Initialize free device
-	loop(i, CTRL_MAX)
+	loop (i, CTRL_MAX)
 		g_CtrlReg[i] = ((i >= g_JoyNum) && (i <= CTRL_JOY_8)) ? CTRL_UNAVAILABLE : CTRL_FREE;
 
 	// Initialize players
-	loop(i, PLAYER_MAX)
+	loop (i, PLAYER_MAX)
 		InitPlayer(&g_Players[i], i);
 	InitPlayer(&g_TrainPlayer, 0);
 	g_TrainPlayer.Controller  = CTRL_KEY_1;
 	g_TrainPlayer.Action = UpdatePlayerInput;
 
 	// Initialize score
-	loop(i, TRAIN_LEVEL_MAX)
+	loop (i, TRAIN_LEVEL_MAX)
 	{
 		g_TrainScore[i] = 0;
 		g_Option.HiScore[i] = 0;
@@ -2771,7 +2773,7 @@ void State_Menu_Update()
 u8 GetPlayerNum()
 {
 	u8 num = 0;
-	loop(i, PLAYER_MAX)
+	loop (i, PLAYER_MAX)
 		if (g_Players[i].Controller != CTRL_NONE)
 			num++;
 
@@ -2832,7 +2834,7 @@ void State_BattleSelect_Begin()
 	//........................................
 	// Eyes
 	u8 sprtId = 4;
-	loop(i, 8)
+	loop (i, 8)
 	{
 		const Character* info = &g_CharaInfo[i];
 		u8 x = info->FrameX * 8 + info->EyeOffset.X;
@@ -2913,7 +2915,7 @@ void State_BattleSelect_Update()
 		{
 			u8 rnd = Math_GetRandom8();
 			u8 sprtId = 4;
-			loop(i, 8)
+			loop (i, 8)
 			{
 				const Character* info = &g_CharaInfo[i];
 				u8 y = (rnd == i) ? VDP_SPRITE_HIDE : info->FrameY * 8 + info->EyeOffset.Y;
@@ -2968,13 +2970,13 @@ void State_BattleSelect_Update()
 		}
 
 		// Handle special keys
-		loop(i, numberof(g_CtrlBind))
+		loop (i, numberof(g_CtrlBind))
 		{
 			if (g_CtrlBind[i].bAll && Keyboard_IsKeyPressed(KEY_CTRL))
 			{
 				if (Keyboard_IsKeyPushed(g_CtrlBind[i].Key))
 				{
-					loop(j, PLAYER_MAX)
+					loop (j, PLAYER_MAX)
 					{
 						SetPlayerController(&g_Players[j], g_CtrlBind[i].Ctrl);
 						EditPlayer(j, FALSE);
@@ -3923,7 +3925,7 @@ void State_CtrlTest_Begin()
 	// Display control
 	u8 x = 1;
 	u8 y = 0;
-	loop(i, CTRL_PLY_NUM)
+	loop (i, CTRL_PLY_NUM)
 	{
 		VDP_WriteLayout_GM2(SELECT_FRAME, x, y, 7, 6);
 		const u8* bg = SELECT_TEST_BG;
@@ -3977,14 +3979,14 @@ void State_CtrlTest_Update()
 	WaitVBlank();
 
 	// Update input
-	loop(i, CTRL_PLY_NUM)
+	loop (i, CTRL_PLY_NUM)
 		g_Input[i] = DIR_MAX;
 	UpdateInputPressed();
 
 	// Update control display
 	u8 x = 1;
 	u8 y = 0;
-	loop(i, CTRL_PLY_NUM)
+	loop (i, CTRL_PLY_NUM)
 	{
 		if ((i >= CTRL_KEY_1) || (i < g_JoyNum))
 		{
@@ -4037,7 +4039,7 @@ void State_ScoreBoard_Begin()
 	// Score board
 	u8 y = 5;
 	u8 lvl = g_ScorePage * 8;
-	loop(i, 8)
+	loop (i, 8)
 	{
 		// Level
 		Print_DrawIntAt(7, y, lvl + 1);

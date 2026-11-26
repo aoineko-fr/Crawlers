@@ -153,6 +153,7 @@
 #define INPUT_USE_ISR_PROTECTION	TRUE	// Disable interruptions while access PSG registers (needed if you use BIOS or access PSG in your own ISR)
 #define INPUT_JOY_UPDATE			FALSE	// Add function to update all joystick states at once
 #define INPUT_HOLD_SIGNAL			FALSE	// Determines whether functions that modify signals should keep the state of those they don't need to modify (which slows functions down a bit) 
+#define INPUT_KB_AS_JOYSTICK		FALSE	// Add function to read keyboard state as joystick input (see Keyboard_ReadAsJoystick)
 // Key update handler
 #define INPUT_KB_UPDATE				TRUE	// Add function to update all keyboard rows at once
 #define INPUT_KB_UPDATE_MIN			0		// First row to update
@@ -216,6 +217,7 @@
 #define PRINT_USE_UNIT				FALSE	// Display integer type (h: hexadecimal, b: binary)
 #define PRINT_USE_FORMAT			FALSE	// Add printf type function
 #define PRINT_USE_32B				FALSE	// Allow to print 32-bits integers
+#define PRINT_USE_MULTIFONT			FALSE	// Use multiple fonts (each one with its own data structure)
 #define PRINT_SKIP_SPACE			TRUE	// Skill space character
 #define PRINT_COLOR_NUM				1		// 1 color per line
 // Character width
@@ -263,6 +265,7 @@
 #define PAWN_USE_RT_LOAD			TRUE	// Load sprite pattern data on the fly (real-time)
 #define PAWN_USE_SPRT_FX			TRUE	// Allow sprite effects (crop, flip, mask, rotate)
 #define PAWN_SPRITE_SIZE			16		// Sprite size mode (8 for 8x8 pixel mode, or 16 for 16x16)
+#define PAWN_BLEND_OFFSET			12		// Sprite pattern offset for blending mode
 #define PAWN_USE_PHYSICS			TRUE	// Add physics and collision features
 // Pawn coordinate unit
 // - PAWN_UNIT_SCREEN				Default screen (pixel) unit (8-bit unsigned int)
@@ -341,6 +344,12 @@
 #define MENU_CURSOR_OFFSET			(-1)	// Cursor X position offset
 
 //-----------------------------------------------------------------------------
+// GAME QUEST VARIABLES MODULE
+//-----------------------------------------------------------------------------
+
+#define BITFIELD_MAX				64	// Maximum number of quest variables (8 variables per byte)
+
+//-----------------------------------------------------------------------------
 // STRING MODULE
 //-----------------------------------------------------------------------------
 
@@ -353,6 +362,13 @@
 // Support for sprintf style formating function
 #define STRING_USE_FORMAT			TRUE
 #define STRING_USE_INT32			TRUE	// Add support for 32-bits integer
+
+//-----------------------------------------------------------------------------
+// KANJI MODULE
+//-----------------------------------------------------------------------------
+
+#define KANJI_USE_DETECT			TRUE	// Add feature to detect the supported kanji level
+#define KANJI_USE_LEVEL2			TRUE	// Add feature to handle kanji level 2
 
 //-----------------------------------------------------------------------------
 // SCROLL MODULE
@@ -400,37 +416,58 @@
 //-----------------------------------------------------------------------------
 
 // PSG options
-// - PSG_INTERNAL ................. Use internal PSG chip (port A0-A2)
-// - PSG_EXTERNAL ................. Use external PSG chip (port 10-12)
-// - PSG_BOTH ..................... Use both internal and external PSG chips
-#define PSG_CHIP					PSG_INTERNAL
+// - PSG_DEVICE_INTERN............. Internal PSG (ports A0-A2)
+// - PSG_DEVICE_EXTERN ............ External PGS (ports 10-12)
+// - PSG_DEVICE_DARKY ............. 2x ePSG: (ports 44-46 & 4C-4E)
+// - PSG_DEVICE_OPNA .............. YM2608's SSG (ports 14-15)
+#define PSG_DEVICE					PSG_DEVICE_INTERN
 // - PSG_DIRECT ................... Function set directly the PSG registers
 // - PSG_INDIRECT ................. Function set a buffer (Apply() function must be call once a frame)
 #define PSG_ACCESS					PSG_INDIRECT
 #define PSG_USE_NOTES				FALSE	// Add notes table to convert note to tone
 #define PSG_USE_EXTRA				TRUE	// Add helper functions to handle PSG settings
-#define PSG_USE_RESUME				TRUE	// Add function to allow playback pause and resume
+#define PSG_USE_PAUSE				TRUE	// Add function to allow playback pause and resume
+#define PSG_USE_CHANNEL				TRUE	// Add functions to get channels count and volume
+#define PSG_USE_DETECTION			FALSE	// Add functions to detect PSG devices
 
 // MSX-Music options
-#define MSXAUDIO_USE_RESUME			TRUE	// Add function to allow playback pause and resume
+#define MSXAUDIO_USE_PAUSE			TRUE	// Add function to allow playback pause and resume
+#define MSXAUDIO_USE_CHANNEL		TRUE	// Add functions to get channels count and volume
 
 // MSX-Audio options
-#define MSXMUSIC_USE_RESUME			TRUE	// Add function to allow playback pause and resume
+#define MSXMUSIC_USE_PAUSE			TRUE	// Add function to allow playback pause and resume
+#define MSXMUSIC_USE_CHANNEL		TRUE	// Add functions to get channels count and volume
 
 // SCC options
 #define SCC_USE_EXTA				TRUE	// Add helper functions to handle PSG settings
-#define SCC_USE_RESUME				TRUE	// Add function to allow playback pause and resume
+#define SCC_USE_PAUSE				TRUE	// Add function to allow playback pause and resume
+#define SCC_USE_CHANNEL				TRUE	// Add functions to get channels count and volume
 // - SCC_SLOT_DIRECT .............. Program on a SCC cartridge
 // - SCC_SLOT_FIXED	............... Fixed slot-id (non-expanded second cartridge slot)
 // - SCC_SLOT_USER ................ Defined by the user
 // - SCC_SLOT_AUTO ................ First auto-detected cartridge
 #define SCC_SLOT_MODE				SCC_SLOT_AUTO
 
+// OPL4 (Moonsound/YMF278B) options
+#define OPL4_USE_PAUSE				TRUE	// Add feature to allow playback pause and resume
+#define OPL4_USE_CHANNEL			TRUE	// Add functions to get channels count and volume
+#define OPL4_USE_WAVE				TRUE	// Add feature to handle Wave data
+
+// OPNA (OPNA) options
+#define OPNA_USE_PAUSE			TRUE	// Add feature to allow playback pause and resume
+#define OPNA_USE_CHANNEL			TRUE	// Add functions to get channels count and volume
+#define OPNA_USE_ADPCM			TRUE	// Add feature to handle ADPCM data (Delta-T format)
+
 // VGM supported chip
 #define VGM_USE_PSG					TRUE	// Allow PSG data parsing and audio output
 #define VGM_USE_MSXMUSIC			TRUE	// Allow MSX-Music data parsing and audio output
 #define VGM_USE_MSXAUDIO			TRUE	// Allow MSX-Audio data parsing and audio output
 #define VGM_USE_SCC					TRUE	// Allow SCC data parsing and audio output
+#define VGM_USE_SCCI				FALSE	// Allow SCC+ data parsing and audio output
+#define VGM_USE_PSG2				FALSE	// Allow secondary PSG data parsing and audio output
+#define VGM_USE_OPL4				FALSE	// Allow OPL4 data parsing and audio output
+#define VGM_USE_OPNA				FALSE	// Allow OPNA data parsing and audio output
+#define VGM_USE_PAUSE				TRUE	// Add Pause/Resume functions (else only Play and Stop)
 
 // PCM-Encoder supported frequency (more than 1 value allowed)
 // - PCMENC_NONE, PCMENC_8K, PCMENC_11K, PCMENC_22K and PCMENC_44K
@@ -464,7 +501,9 @@
 #define LVGM_USE_SCCI				FALSE	// Add parser for Konami SCC+ data
 #define LVGM_USE_PSG2				FALSE	// Add parser for secondary PSG data
 #define LVGM_USE_OPL4				FALSE	// Add parser for OPL4 data
+#define LVGM_USE_OPNA				FALSE	// Add parser for OPNA (OPNA) data
 #define LVGM_USE_NOTIFY				TRUE	// Add parser for PSG data
+#define LVGM_USE_PAUSE				TRUE	// Add Pause/Resume functions (else only Play and Stop)
 
 // WYZ Tracker replayer options
 // Channels number
@@ -473,6 +512,15 @@
 #define WYZ_CHANNELS				WYZ_3CH	// Number of supported channels (can be 3 for 1 PSG or 6 for 2 PSG)
 #define WYZ_USE_DIRECT_ACCESS		FALSE	// Send data directly to PSG registers (otherwise, write in a RAM buffer)
 #define WYZ_CHAN_BUFFER_SIZE		0x20	// Size of the channel buffer
+
+// Arkos Tracker options
+#define ARKOS_BUFFER_ADDR			0xF000	// Replayer working area address in RAM
+#define ARKOS_ISR_PROTECTION		FALSE	// Prevent interruption during audio update
+#define ARKOS_SFX_START_IDX			0		// Do SFX indexes start at 0 or 1? Default is 0 but Arkos Tracker use 1
+#define ARKOS_USE_EVENT				FALSE	// Support for event callback function (AKG replayer only)
+
+// NDP player options
+#define NDP_USE_INDERCT				FALSE	// Output music data into RAM buffer (need to use with ayFX for example)
 
 //-----------------------------------------------------------------------------
 // MATH MODULE
@@ -557,6 +605,20 @@
 // - NTAP_DRIVER_SHINOBI .......... Shinobi Tap driver by Danjovic
 #define NTAP_DRIVER					NTAP_DRIVER_MSXGL | NTAP_DRIVER_GIGAMIX
 #define NTAP_USE_PREVIOUS			TRUE	// Backup previous data to allow push/release detection
+
+//-----------------------------------------------------------------------------
+// LIGHTGUN MODULE
+//-----------------------------------------------------------------------------
+
+// Supported driver(s)
+// - LIGHTGUN_ASCII ............... ASCII Plus-X Terminator Laser
+// - LIGHTGUN_GUNSTICK ............ MHT Gun-Stick
+// - LIGHTGUN_PHENIX .............. Phenix light gun
+#define LIGHTGUN_DRIVER				(LIGHTGUN_ASCII + LIGHTGUN_GUNSTICK + LIGHTGUN_PHENIX)
+#define LIGHTGUN_USE_UPDATE			TRUE	// Add support for Phenix light gun detection protocol
+#define LIGHTGUN_USE_CALIBRATE		TRUE	// Add support for Phenix light gun calibration protocol
+#define LIGHTGUN_FRAME_DURATION		2		// Default duration of each step of the detection (in frame count)
+#define LIGHTGUN_FRAME_LATENCY		4		// Default allowed latency for slow LCD screens
 
 //-----------------------------------------------------------------------------
 // PAC MODULE

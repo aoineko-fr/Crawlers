@@ -81,17 +81,17 @@ void Bios_InterSlotWrite(u8 slot, u16 addr, u8 value)
 u8 Sys_GetPageSlot(u8 page)
 {
 	// Get page's primary slot
-	u8 slot = (g_PortPrimarySlot >> (page * 2)) & 0x03;
+	u8 slot = (io_PPI_Slot >> (page * 2)) & 0x03;
 	
 	// Check if slot is expended
 	if (g_EXPTBL[slot] & SLOT_EXP)
 	{
-		u8 prevSlot = g_PortPrimarySlot; // Backup current primary slots register
+		u8 prevSlot = io_PPI_Slot; // Backup current primary slots register
 		DisableInterrupt();
-		g_PortPrimarySlot = (prevSlot & 0x3F) | (slot << 6); // Select primary slot in page 3
+		io_PPI_Slot = (prevSlot & 0x3F) | (slot << 6); // Select primary slot in page 3
 		slot |= SLOT_EXP;
 		slot |= (((~g_SLTSL) >> (page * 2)) & 0x03) << 2;
-		g_PortPrimarySlot = prevSlot; // Restore primary slots register
+		io_PPI_Slot = prevSlot; // Restore primary slots register
 		EnableInterrupt();
 	}
 	return slot;

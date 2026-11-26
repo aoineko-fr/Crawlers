@@ -2,7 +2,7 @@
 // ██  ▀  █▄  ▀██▄ ▀ ▄█ ▄  ▄█▄█ ▄▀██
 // █  █ █  ▀▀  ▄█  █  █ ██ ██ █  ▀██
 // ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀          ▀▀
-// Data generated using MSXimg 1.20.3 on Mon Mar  3 19:46:27 2025
+// Data generated using MSXimg 1.23.1 on Thu Nov  5 19:59:54 2026
 // by Guillaume "Aoineko" Blanchard (2022) under CC BY-SA free license
 // ─────────────────────────────────────────────────────────────────────────────
 // Generation parameters:
@@ -11,7 +11,9 @@
 //  - Start position: 128, 0
 //  - Sprite size:    8, 8 (gap: 0, 0)
 //  - Sprite count:   8, 4
+//  - Color mode:     RGB8 (8-bit GRB)
 //  - Color count:    256 (Transparent: #DED087)
+//  - Palette mode:   MSX1 [1:-1]
 //  - Compressor:     Pletter v0.5c1 by XL2S Entertainment
 //  - Skip empty:     FALSE
 
